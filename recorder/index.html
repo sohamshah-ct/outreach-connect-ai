@@ -84,6 +84,8 @@ const esc = s => String(s).replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', 
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
 const IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 const V = window.Voices;
+// Microsoft Edge has speech-to-text, but it can't write down another tab's sound, only the mic.
+const EDGE = /\bEdg\//.test(navigator.userAgent);
 
 // segs: one entry per stretch the browser writes down: {t0, t1, text, f (pitch), e (loudness)}.
 let st = { segs: [], interim: '', notes: '', elapsed: 0, since: null, startedAt: null, consent: false, sent: false, callMode: false };
@@ -103,7 +105,8 @@ let segStart = null, lastT1 = 0;
 if (qs.get('consent') === '1') st.consent = true;
 if (qs.get('src') === 'call') st.callMode = true;
 // Call mode: the call's own sound (shared from its tab or the screen) and the mic, kept apart so each line is known to be 'me' or 'them'.
-let callStream = null, callTrack = null, mixTrack = null, micA = null, callA = null, trackSR = true;
+let callStream = null, callTrack = null, mixTrack = null, micA = null, callA = null, trackSR = !EDGE;
+const MIC_ONLY_NOTE = 'This browser can only write down what your mic hears, so your side shows up here and their side is kept as audio only. For both sides, open this page and Teams in Google Chrome, or turn on transcription in Teams (More, then Record and transcribe) and add that transcript on your desk afterward.';
 if (st.startedAt && st.segs.length) audioLost = true; // reopened mid-session: audio from before is gone, the text isn't
 
 $('biz').textContent = biz;
@@ -116,6 +119,7 @@ $('callBox').classList.toggle('ok', !!st.callMode);
 $('consentBox').classList.toggle('ok', !!st.consent);
 $('notes').value = st.notes || '';
 document.title = `Recording · ${biz}`;
+if (EDGE && st.callMode) setTimeout(() => msg('You\'re in Microsoft Edge. ' + MIC_ONLY_NOTE, 'warn'), 0);
 
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify({ ...st, interim: '', since: null, elapsed: elapsed() })); } catch (e) {} };
 const elapsed = () => st.elapsed + (st.since ? Date.now() - st.since : 0);
@@ -277,7 +281,7 @@ function listen() {
   if (!listening) return;
   const r = new SR();
   r.continuous = !IOS; r.interimResults = true; r.lang = 'en-US'; r.maxAlternatives = 1;
-  r.onstart = () => { srAlive = true; srLast = Date.now(); if (srTries > 1) msg(audioOff ? 'Listening again (text only on this device).' : 'Listening and recording again.'); else msg(audioOff ? 'Listening (text only on this device). Keep this tab open until you tap End.' : 'Listening and recording. Keep this tab open until you tap End.'); };
+  r.onstart = () => { srAlive = true; srLast = Date.now(); if (st.callMode && !trackSR) msg(MIC_ONLY_NOTE, 'warn'); else if (srTries > 1) msg(audioOff ? 'Listening again (text only on this device).' : 'Listening and recording again.'); else msg(audioOff ? 'Listening (text only on this device). Keep this tab open until you tap End.' : 'Listening and recording. Keep this tab open until you tap End.'); };
   r.onresult = e => {
     srHeard = true; srLast = Date.now(); srTries = 0;
     let interim = '';
@@ -316,7 +320,7 @@ function listen() {
   rec = r;
   if (st.callMode && mixTrack && trackSR) {
     try { r.start(mixTrack); return; }
-    catch (e) { if (e && e.name === 'InvalidStateError') { srTries++; setTimeout(listen, 400); return; } trackSR = false; msg('This version of Chrome can only write down what your mic hears, so their side is recorded but not written down. Update Chrome to fix it.', 'warn'); }
+    catch (e) { if (e && e.name === 'InvalidStateError') { srTries++; setTimeout(listen, 400); return; } trackSR = false; msg(MIC_ONLY_NOTE, 'warn'); }
   }
   try { r.start(); } catch (e) { srTries++; setTimeout(listen, 400); }
 }
@@ -341,6 +345,16 @@ async function start() {
   if (mr) { try { if (mr.state === 'inactive') mr.start(5000); else if (mr.state === 'paused') mr.resume(); } catch (e) {} }
   if (navigator.wakeLock) navigator.wakeLock.request('screen').then(w => { wake = w; }).catch(() => {});
   clearInterval(timer); timer = setInterval(() => { $('clock').textContent = fmt(elapsed()); }, 1000);
+  if (st.callMode && trackSR) setTimeout(() => {
+    if (!listening || srHeard || !trackSR) return;
+    const recent = frames.filter(f => f.t > elapsed() - 7000);
+    const talking = recent.filter(f => (f.me || 0) > 0.01 || (f.them || 0) > 0.01).length > 10;
+    if (!talking) return;
+    // Sound is coming in but speech-to-text hasn't written a word: it isn't taking the call's sound. Use the mic instead.
+    trackSR = false; msg(MIC_ONLY_NOTE, 'warn');
+    if (rec) { const old = rec; rec = null; try { old.onend = null; old.stop(); } catch (e) {} }
+    srTries = 0; listen();
+  }, 7000);
   setTimeout(() => { if (listening && !srHeard && !transcript()) msg('Listening, but nothing has come through yet. Say a few words. If nothing shows up in 10 seconds, this browser\'s speech-to-text isn\'t working here: open this page in Google Chrome.'); }, 8000);
   paint(); save();
 }
