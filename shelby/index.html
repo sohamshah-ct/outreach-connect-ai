@@ -206,6 +206,15 @@ button[hidden]{display:none}
 .heads-up{background:var(--green-wash);border-radius:12px;padding:16px 18px}
 .heads-up strong{font-weight:600}
 
+.ex{background:var(--paper);border:1px solid var(--rule);border-radius:12px;padding:14px 16px;margin:0 0 18px;font-family:var(--sans);font-size:15px;animation:in .45s ease both}
+.ex-h{font-weight:600;margin:0 0 8px!important}
+.ex-row{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-top:1px solid var(--rule)}
+.ex-row b{font-weight:600;text-align:right;font-variant-numeric:tabular-nums}
+.ex-row.total{border-top:2px solid var(--ink)}
+.ex-row.muted{color:var(--soft)}
+.ex-row.muted b{font-weight:400}
+.ex-f{margin:8px 0 0!important;color:var(--soft);font-size:14px}
+
 /* glossary */
 .term{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cursor:help;border-bottom:2px dotted var(--green);border-radius:0;line-height:inherit;text-align:inherit}
 .term:hover,.term.open{background:var(--green-wash)}
@@ -511,27 +520,35 @@ button[hidden]{display:none}
     el.addEventListener('input',()=>{s[id]=el.value;save();render()});
   });
 
+  // worked examples, always with the same dummy numbers: $500 a wedding x 12 weddings = $6,000 a year
+  const ex=(title,rows,foot)=>'<div class="ex"><p class="ex-h">'+title+'</p>'+rows.map(r=>'<div class="ex-row'+(r[2]?' '+r[2]:'')+'"><span>'+r[0]+'</span><b>'+r[1]+'</b></div>').join('')+(foot?'<p class="ex-f">'+foot+'</p>':'')+'</div>';
   function ownText(){
     const land=val('land'),others=val('others');
     if(!land||!others) return ['Go back and answer both questions, and this will explain what they mean.'];
     if(land==='unsure'||others==='unsure') return [
-      'That’s fine, and it’s the first thing to find out. Your deed or the town assessor’s record shows who owns the land, and business.ct.gov shows which LLCs exist and who’s on them.',
-      'Until that’s clear, it’s hard to say whether a lease would do anything, so I put it at the top of your list.'];
+      'That’s fine, and it’s the first thing to find out, because the answer changes everything below.',
+      'Two places to look: your deed (or the town assessor’s office) shows who owns the land, and business.ct.gov lists which LLCs exist and whose names are on them.',
+      'I put this at the top of your list for your accountant.'];
     if(land==='family') return [
-      'Then the lease really starts with them. The farm can only rent out land it has the right to use, so either your family member leases the land to the farm first, or they lease it straight to the venue.',
-      'Rent paid to them would be real income on their taxes, so it should be a fair amount, written down and actually paid. It’s worth asking whether the farm needs to be in the middle at all.'];
+      'Then the rent really goes to them, not to the farm. Here’s an example with made-up numbers: the venue pays $500 a wedding, 12 weddings a year.',
+      ex('Example: the venue pays $6,000 for the year',[['Your venue','−$6,000, a cost it can subtract'],['Your family member','+$6,000 of income on their taxes'],['The farm','nothing, unless the lease goes through it','muted']]),
+      'So the lease would be between your family member and the venue. (Or they lease the field to the farm first, and the farm rents it to the venue, but that adds a step.)',
+      'Because real money is going from you to someone else, the rent should be close to what a stranger would pay for that field. If the venue paid $20,000 for a field that normally rents for $6,000, the IRS could say the extra wasn’t really rent.'];
     if(land==='me'&&others==='no') return [
-      'If you own the land, the farm and the venue all by yourself, then for federal taxes it’s all you. A one-owner LLC is usually ignored for income tax, and its income just goes on your own return.',
-      'So rent from the venue to the farm would be you paying yourself. It wouldn’t show up as farm income, and the venue couldn’t deduct it.'+cite('https://www.law.cornell.edu/cfr/text/26/301.7701-3','Treas. Reg. 301.7701-3'),
-      'That doesn’t mean a lease is pointless. It can still help keep the two businesses’ money and risk apart. It just may not do the income part.'];
+      'Here’s an example with made-up numbers: the venue pays the farm $500 a wedding, 12 weddings a year.',
+      ex('Example: the venue pays the farm $6,000 for the year',[['Venue’s bank account','−$6,000'],['Farm’s bank account','+$6,000'],['You, in total','$0 change','total']],'Same person on both ends, so nothing really changed.'),
+      'Because both ends are you, the IRS ignores it. The farm doesn’t report $6,000 of income, and the venue doesn’t get to count $6,000 as a cost. Your taxes come out exactly the same as if there were no rent. That’s true even if the farm and the venue are separate LLCs, because an LLC with one owner is taxed as just you.'+cite('https://www.law.cornell.edu/cfr/text/26/301.7701-3','Treas. Reg. 301.7701-3'),
+      'A lease can still help keep the venue’s money and the farm’s money in separate accounts. It just won’t make the farm look like it earns $6,000.'];
     return [
-      'Since someone else shares ownership, the rent can be real: income for one side and a cost the other side can deduct. That’s why it needs to be a fair amount.',
-      'An LLC with two owners, even spouses, usually files its own partnership return, so how the rent shows up depends on who owns what share. That one’s for your accountant.'];
+      'Here’s an example with made-up numbers. Say your venue pays $6,000 a year ($500 a wedding, 12 weddings) to use land or a farm that you own half of with your partner.',
+      ex('Example: the venue pays $6,000 for the year',[['Your venue','−$6,000, a cost it can subtract'],['Your half of the farm','+$3,000 of income'],['Your partner’s half','+$3,000 of income'],['You, in total','$3,000 less income','total']],'Some of the income moved from you to your partner.'),
+      'This time the rent really does move money between people on paper. That’s why the IRS wants it to be close to what a stranger would pay. If the venue paid $20,000 for a field that normally rents for $6,000, the IRS could say the extra wasn’t really rent.',
+      'If you and your partner file your taxes together, it may even out. A business with two owners also files its own extra tax form (a partnership return), so your accountant should look at your real numbers.'];
   }
   const GOALS={
-    income:'Rent for land is reported as rental income, not farming income.'+cite('https://www.irs.gov/publications/p225','IRS Pub 225')+' So even when rent is real, it won’t count as the farm making money from farming, and it won’t help with the $2,500 of farm sales the state looks for on the farmer tax permit.',
-    taxes:'Whether rent lowers your taxes depends on who owns what. If it’s all you, it doesn’t change your taxes. If there are other owners, it can shift income between people, but it has to be a fair amount. Your accountant can run the numbers.',
-    separate:'This is where a lease, separate bank accounts and keeping each business’s records apart really help. Mixing money between businesses is one of the main reasons a court ignores an LLC’s protection.',
+    income:'Using the same example: even when the $6,000 is real rent, the IRS puts it in the rental income bucket, not the farm income bucket.'+cite('https://www.irs.gov/publications/p225','IRS Pub 225')+' So if the farm sells $1,000 of hay and gets $6,000 of rent, it still shows only $1,000 of farm income. Rent also doesn’t count toward the $2,500 of farm sales Connecticut looks for on the farmer tax permit.',
+    taxes:'It depends on who owns what. If it’s all you, rent doesn’t change your taxes: $6,000 out of one pocket, $6,000 into the other. If someone else owns part, it can move income from one person to another, like in the example above. Your accountant can run your real numbers.',
+    separate:'This is what a lease is good for. Say the venue brings in $36,000 and the farm $4,000. If each has its own bank account, and the venue pays the farm its $6,000 rent by transfer, you can always see what each one earned and spent. If everything runs through one account, it’s hard to tell, and if someone sues, a court is more likely to ignore the LLC’s protection.',
     unsure:'That’s okay. It’s a good question to start with when you sit down with your accountant: “What would a lease actually do for me?” I put it on your list.'
   };
 
@@ -560,7 +577,7 @@ button[hidden]{display:none}
   }
   function render(){
     scene();
-    $('ownAnswer').innerHTML=ownText().map(t=>'<p>'+t+'</p>').join('');
+    $('ownAnswer').innerHTML=ownText().map(t=>t.startsWith('<div')?t:'<p>'+t+'</p>').join('');
     const g=val('goal');$('goalAnswer').innerHTML=g?'<p>'+GOALS[g]+'</p>':'';
     const n=+$('events').value||0,fee=+$('fee').value||0,r=+$('rent').value||0;
     $('vEvents').textContent=n;$('vFee').textContent=money(fee);$('vRent').textContent=money(r);
