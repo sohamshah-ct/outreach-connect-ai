@@ -542,7 +542,7 @@ button[hidden]{display:none}
       'Then the rent really goes to them, not to the farm. Here’s an example with made-up numbers: the venue pays $500 a wedding, 12 weddings a year.',
       ex('Example: the venue pays $6,000 for the year',[['Your venue','−$6,000, a cost it can subtract'],['Your family member','+$6,000 of income on their taxes'],['The farm','nothing, unless the lease goes through it','muted']]),
       'So the lease would be between your family member and the venue. (Or they lease the field to the farm first, and the farm rents it to the venue, but that adds a step.)',
-      'Because real money is going from you to someone else, the rent should be close to what a stranger would pay for that field. If the venue paid $20,000 for a field that normally rents for $6,000, the IRS could say the extra wasn’t really rent.'];
+      'Because real money is going from you to someone else, the rent should be close to what a stranger would pay for that field. For example, if the venue paid $20,000 for a field that normally rents for $6,000, the IRS could say only $6,000 was rent. The venue could subtract just $6,000 as a cost, and the other $14,000 would be treated as a gift to your family member. So the venue would owe tax on that $14,000 as if it had never paid it, and possibly a penalty.'];
     if(land==='me'&&others==='no') return [
       'Here’s an example with made-up numbers: the venue pays the farm $500 a wedding, 12 weddings a year.',
       ex('Example: the venue pays the farm $6,000 for the year',[['Venue’s bank account','−$6,000'],['Farm’s bank account','+$6,000'],['You, in total','$0 change','total']],'Same person on both ends, so nothing really changed.'),
@@ -551,7 +551,7 @@ button[hidden]{display:none}
     return [
       'Here’s an example with made-up numbers. Say your venue pays $6,000 a year ($500 a wedding, 12 weddings) to use land or a farm that you own half of with your partner.',
       ex('Example: the venue pays $6,000 for the year',[['Your venue','−$6,000, a cost it can subtract'],['Your half of the farm','+$3,000 of income'],['Your partner’s half','+$3,000 of income'],['You, in total','$3,000 less income','total']],'Some of the income moved from you to your partner.'),
-      'This time the rent really does move money between people on paper. That’s why the IRS wants it to be close to what a stranger would pay. If the venue paid $20,000 for a field that normally rents for $6,000, the IRS could say the extra wasn’t really rent.',
+      'This time the rent really does move money between people on paper. That’s why the IRS wants it to be close to what a stranger would pay. For example, if the venue paid $20,000 for a field that normally rents for $6,000, the IRS could say only $6,000 was rent. The venue could subtract just $6,000 as a cost, and the other $14,000 would be treated as money you handed your partner, basically a gift. So the venue would owe tax on that $14,000 as if it had never paid it, and possibly a penalty.',
       'If you and your partner file your taxes together, it may even out. A business with two owners also files its own extra tax form (a partnership return), so your accountant should look at your real numbers.'];
   }
   const GOALS={
