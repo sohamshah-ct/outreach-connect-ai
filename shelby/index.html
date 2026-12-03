@@ -1,0 +1,534 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Renting the Field to the Venue</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* Layout: a photo band with both faces, then one narrow letter-like column showing one step at a time. */
+:root{
+  --bg:#FAF7F0; --paper:#FFFDF8; --ink:#2B2A27; --soft:#6B675E; --rule:#E4DED1;
+  --green:#3F6B4E; --green-wash:#EAF0E8; --ochre:#B7793A; --ochre-wash:#F6EADB; --hl:#FFF2C2;
+  --serif:'Literata', Georgia, serif; --sans:'Inter', 'Segoe UI', Arial, sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#1A1916; --paper:#211F1B; --ink:#ECE7DC; --soft:#A8A193; --rule:#38342D;
+  --green:#8DBB9A; --green-wash:#24302A; --ochre:#D9A46A; --ochre-wash:#3A2D1F; --hl:#3D3620; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#1A1916; --paper:#211F1B; --ink:#ECE7DC; --soft:#A8A193; --rule:#38342D;
+  --green:#8DBB9A; --green-wash:#24302A; --ochre:#D9A46A; --ochre-wash:#3A2D1F; --hl:#3D3620; color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--serif);font-size:18px;line-height:1.65}
+img{display:block}
+
+.band{position:relative;height:190px;overflow:hidden;background:#C9A98A}
+.band img{width:100%;height:100%;object-fit:cover;object-position:50% 18%;transform:scale(1.08);animation:drift 18s ease-in-out infinite alternate}
+.band::after{content:"";position:absolute;inset:0;background:linear-gradient(to bottom,transparent 40%,var(--bg))}
+@keyframes drift{to{transform:scale(1.16) translateY(-8px)}}
+
+.page{max-width:640px;margin:0 auto;padding:0 max(16px, env(safe-area-inset-right, 0px)) 64px max(16px, env(safe-area-inset-left, 0px));position:relative}
+.faces{display:flex;align-items:center;gap:0;margin-top:-52px;position:relative;z-index:1}
+.faces img{width:84px;height:84px;border-radius:50%;object-fit:cover;border:4px solid var(--bg);box-shadow:0 2px 10px rgba(0,0,0,.12)}
+.faces .link{width:56px;height:2px;background:repeating-linear-gradient(90deg,var(--green) 0 6px,transparent 6px 12px);background-size:24px 2px;animation:dash 1.2s linear infinite}
+@keyframes dash{to{background-position:24px 0}}
+
+.top{position:sticky;top:0;z-index:5;background:var(--bg);padding:14px 0 10px;margin-top:20px;font-family:var(--sans);font-size:14px;color:var(--soft)}
+.toprow{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:10px}
+.bar{height:4px;background:var(--rule);border-radius:2px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--green);width:0;transition:width .5s cubic-bezier(.3,.7,.3,1)}
+.listen{display:inline-flex;align-items:center;gap:8px;font:inherit;font-weight:500;color:var(--ink);background:var(--paper);border:1px solid var(--rule);border-radius:999px;padding:6px 14px 6px 10px;cursor:pointer}
+.listen svg{width:18px;height:18px;flex:none}
+.listen.on{background:var(--green);border-color:var(--green);color:var(--paper)}
+.listen .w{display:none}
+.listen.on .w{display:inline}
+.listen.on .wv{animation:pulse 1s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.25}}
+
+h1,h2{font-weight:600;line-height:1.25;margin:0 0 16px;text-wrap:balance}
+h1{font-size:34px;margin-top:20px}
+h2{font-size:27px}
+p{margin:0 0 16px}
+a{color:var(--green);text-underline-offset:2px}
+.cite{font-size:.85em}
+.small{font-family:var(--sans);font-size:14px;color:var(--soft);line-height:1.5}
+.reading{background:var(--hl);border-radius:4px;box-shadow:0 0 0 4px var(--hl);transition:background .2s}
+
+.step{display:none;padding-top:20px}
+.step.on{display:block;animation:in .45s cubic-bezier(.3,.7,.3,1) both}
+.step.on.back{animation-name:inBack}
+@keyframes in{from{opacity:0;transform:translateX(28px)}to{opacity:1;transform:none}}
+@keyframes inBack{from{opacity:0;transform:translateX(-28px)}to{opacity:1;transform:none}}
+
+.q{margin:28px 0 10px;font-weight:600}
+.choices{display:grid;gap:8px;font-family:var(--sans);font-size:16px}
+.choices label{display:flex;gap:12px;align-items:center;padding:13px 14px;border:1px solid var(--rule);border-radius:10px;background:var(--paper);cursor:pointer;transition:border-color .2s,background .2s,transform .15s}
+.choices label:hover{transform:translateY(-1px)}
+.choices label:has(input:checked){border-color:var(--green);background:var(--green-wash)}
+.choices input{accent-color:var(--green);margin:0;flex:none;width:18px;height:18px}
+.answer{margin-top:24px}
+.answer > *{animation:in .4s ease both}
+
+/* ownership picture */
+.scene{margin:8px 0 8px;background:var(--paper);border:1px solid var(--rule);border-radius:14px;padding:8px 8px 4px}
+.scene svg{width:100%;height:auto;display:block}
+.scene text{font-family:var(--sans)}
+.scene .lbl{font-size:20px;font-weight:600;fill:var(--ink)}
+.scene .own{font-size:17px;fill:var(--soft)}
+.scene .chip rect{fill:var(--green-wash);stroke:var(--green)}
+.scene .chip text{font-size:17px;font-weight:600;fill:var(--green)}
+.scene .chip.fam rect{fill:var(--ochre-wash);stroke:var(--ochre)}
+.scene .chip.fam text{fill:var(--ochre)}
+.scene .chip.q rect{fill:var(--bg);stroke:var(--rule)}
+.scene .chip.q text{fill:var(--soft)}
+.scene .flow{fill:none;stroke:var(--ochre);stroke-width:2;stroke-dasharray:5 6}
+.scene .coin{fill:var(--ochre)}
+.scene .note{font-size:16px;fill:var(--ochre);font-weight:600}
+.scene .art{stroke:var(--ink);stroke-width:1.6;fill:none;stroke-linejoin:round;stroke-linecap:round}
+.scene .fill-g{fill:var(--green-wash)}
+.scene .fill-o{fill:var(--ochre-wash)}
+
+/* rent */
+.slider{margin:22px 0;font-family:var(--sans)}
+.slider .h{display:flex;justify-content:space-between;align-items:baseline;font-size:15px;margin-bottom:6px}
+.slider .h b{font-size:18px;font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;accent-color:var(--green);height:28px}
+.split{margin:26px 0 8px;font-family:var(--sans)}
+.track{height:38px;border-radius:10px;background:var(--green-wash);border:1px solid var(--rule);overflow:hidden;position:relative}
+.track i{position:absolute;left:0;top:0;bottom:0;background:var(--ochre);width:0;transition:width .5s cubic-bezier(.3,.7,.3,1)}
+.track span{position:absolute;top:50%;transform:translateY(-50%);font-size:13px;font-weight:600}
+.track .l{left:10px;color:var(--paper)}
+.track .r{right:10px;color:var(--green)}
+.legend{display:flex;justify-content:space-between;gap:12px;margin-top:8px;font-size:14px;color:var(--soft)}
+.big{font-size:21px;margin:18px 0 22px}
+.big b{font-variant-numeric:tabular-nums}
+
+textarea{font:inherit;font-family:var(--sans);font-size:16px;color:var(--ink);background:var(--paper);border:1px solid var(--rule);border-radius:10px;padding:10px 12px;width:100%;min-height:90px;resize:vertical;line-height:1.5}
+input:focus-visible,textarea:focus-visible,button:focus-visible,label:focus-within{outline:2px solid var(--green);outline-offset:2px}
+
+/* checks */
+.count{font-family:var(--sans);font-size:14px;color:var(--soft);margin-bottom:12px}
+.item{padding:18px;border:1px solid var(--rule);border-radius:12px;background:var(--paper);margin-bottom:12px;transition:border-color .25s,opacity .25s}
+.item.ok{border-color:var(--green)}
+.item.na{opacity:.6}
+.item.ask{border-color:var(--ochre)}
+.item .t{font-weight:600;margin-bottom:4px;display:flex;gap:10px;align-items:center}
+.item .t svg{width:20px;height:20px;flex:none}
+.item .t .tick{stroke:var(--green);stroke-width:2.4;fill:none;stroke-dasharray:24;stroke-dashoffset:24;transition:stroke-dashoffset .35s ease}
+.item.ok .t .tick{stroke-dashoffset:0}
+.item .t .ring{fill:none;stroke:var(--rule);stroke-width:1.6}
+.item.ok .t .ring{stroke:var(--green)}
+.item.ask .t .ring{stroke:var(--ochre)}
+.item p{margin-bottom:10px;font-size:17px}
+.tri{display:flex;flex-wrap:wrap;gap:6px;font-family:var(--sans);font-size:14px}
+.tri label{padding:6px 12px;border:1px solid var(--rule);border-radius:999px;cursor:pointer;background:var(--bg);transition:background .2s,border-color .2s}
+.tri label:has(input:checked){border-color:var(--green);background:var(--green-wash)}
+.tri label.a:has(input:checked){border-color:var(--ochre);background:var(--ochre-wash)}
+.tri input{position:absolute;opacity:0;width:1px;height:1px}
+
+ol.list{padding-left:24px;margin:0 0 24px}
+ol.list li{margin-bottom:12px;animation:in .4s ease both}
+
+.nav{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:40px;font-family:var(--sans)}
+button{font:inherit;font-family:var(--sans);font-size:16px;font-weight:500;padding:12px 22px;border-radius:10px;cursor:pointer;border:1px solid var(--green);background:var(--green);color:var(--paper);transition:transform .12s}
+button:active{transform:scale(.97)}
+button.plain{background:transparent;color:var(--ink);border-color:var(--rule)}
+button[hidden]{display:none}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:8px 0 16px}
+.status{font-family:var(--sans);font-size:14px;color:var(--soft)}
+.thanks{display:flex;gap:14px;align-items:center;margin-top:28px}
+.thanks img{width:56px;height:56px;border-radius:50%;object-fit:cover}
+#copyBox{margin-top:12px}
+@media (max-width:480px){h1{font-size:29px}h2{font-size:24px}body{font-size:17px}.band{height:150px}.faces img{width:72px;height:72px}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media print{.band,.faces,.top,.nav,.row,button{display:none!important}.step{display:block!important}}
+</style>
+</head>
+<body>
+<div class="band"><img src="shelby.jpg" alt=""></div>
+<div class="page">
+  <div class="faces" aria-hidden="true"><img src="soham.jpg" alt=""><span class="link"></span><img src="shelby-face.jpg" alt=""></div>
+
+  <div class="top">
+    <div class="toprow">
+      <span id="where">Introduction</span>
+      <button type="button" class="listen" id="listen" hidden aria-pressed="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="wv" d="M16.5 8.5a5 5 0 0 1 0 7"/><path class="wv" d="M19 6a8.5 8.5 0 0 1 0 12"/></svg>
+        <span><span class="w">Stop </span><span class="o">Read it to me</span></span>
+      </button>
+    </div>
+    <div class="bar"><i id="barFill"></i></div>
+  </div>
+
+  <!-- 0 -->
+  <section class="step" data-name="Introduction">
+    <h1>Hi Shelby,</h1>
+    <p>On our call you said you want the farm to rent the field to the venue, so the farm has some income and everything is set up the right way. I've been looking into it since, and I put this together so you don't have to dig through a pile of tax rules to figure out what matters for you.</p>
+    <p>It's a few short questions. Based on your answers it shows what applies to you, and at the end you get a list of questions to bring to your accountant. You can download it and keep it.</p>
+    <p>If you'd rather listen than read, tap "Read it to me" at the top and it'll read each step out loud.</p>
+    <p>One thing to be upfront about: I'm an accounting student, not your accountant or lawyer, so this isn't legal, tax or financial advice. It's what I found in the IRS and Connecticut rules, with links so you can check them.</p>
+    <p>Your answers stay on your device. I don't see anything unless you send it to me.</p>
+    <p>Soham</p>
+  </section>
+
+  <!-- 1 -->
+  <section class="step" data-name="Who owns what">
+    <h2>First, who owns what</h2>
+    <p>This one matters most. It decides whether rent between the farm and the venue counts as income at all. The picture below changes as you answer.</p>
+    <div class="scene" aria-hidden="true">
+      <svg viewBox="0 0 560 240">
+        <!-- field -->
+        <g transform="translate(40,40)">
+          <ellipse cx="60" cy="70" rx="62" ry="22" class="fill-g"/>
+          <path class="art" d="M8 70 C40 58 80 58 112 70 M14 78 C44 68 78 68 106 78 M24 86 C48 79 74 79 96 86"/>
+          <path class="art" d="M40 52 l0 -14 M36 42 l4 -4 4 4 M78 52 l0 -12 M74 44 l4 -4 4 4"/>
+        </g>
+        <text class="lbl" x="100" y="152" text-anchor="middle">The field</text>
+        <g class="chip" id="chipLand" transform="translate(100,180)"><rect x="-46" y="-16" width="92" height="32" rx="16"/><text text-anchor="middle" y="6">?</text></g>
+        <!-- barn -->
+        <g transform="translate(222,30)">
+          <path class="art fill-o" d="M8 100 V48 L58 14 L108 48 V100 Z"/>
+          <path class="art" d="M40 100 V66 H76 V100 M40 66 L76 100 M76 66 L40 100 M48 40 h20"/>
+        </g>
+        <text class="lbl" x="280" y="152" text-anchor="middle">The farm</text>
+        <g class="chip" id="chipFarm" transform="translate(280,180)"><rect x="-46" y="-16" width="92" height="32" rx="16"/><text text-anchor="middle" y="6">?</text></g>
+        <!-- tent -->
+        <g transform="translate(402,40)">
+          <path class="art fill-g" d="M6 90 L34 30 L58 46 L82 30 L110 90 Z"/>
+          <path class="art" d="M34 30 V12 M82 30 V12 M34 12 l10 4 -10 4 M82 12 l10 4 -10 4 M48 90 L58 62 L68 90"/>
+        </g>
+        <text class="lbl" x="460" y="152" text-anchor="middle">The venue</text>
+        <g class="chip" id="chipVenue" transform="translate(460,180)"><rect x="-46" y="-16" width="92" height="32" rx="16"/><text text-anchor="middle" y="6">?</text></g>
+        <!-- rent flow -->
+        <path id="flow" class="flow" d="M430 34 C400 0 320 0 300 26"/>
+        <circle class="coin" r="5"><animateMotion dur="2.2s" repeatCount="indefinite"><mpath href="#flow"/></animateMotion></circle>
+        <circle class="coin" r="5"><animateMotion dur="2.2s" begin="1.1s" repeatCount="indefinite"><mpath href="#flow"/></animateMotion></circle>
+        <text class="note" id="flowNote" x="370" y="14" text-anchor="middle">rent</text>
+        <text class="own" id="sceneFoot" x="280" y="228" text-anchor="middle"></text>
+      </svg>
+    </div>
+    <p class="q">Who owns the land the venue is on?</p>
+    <div class="choices">
+      <label><input type="radio" name="land" value="me"> I do</label>
+      <label><input type="radio" name="land" value="joint"> I own it with my spouse or partner</label>
+      <label><input type="radio" name="land" value="family"> Someone else in my family</label>
+      <label><input type="radio" name="land" value="unsure"> I'm not sure</label>
+    </div>
+    <p class="q">Does anyone else own part of the farm or the venue business?</p>
+    <div class="choices">
+      <label><input type="radio" name="others" value="no"> No, they're both just me</label>
+      <label><input type="radio" name="others" value="yes"> Yes, someone else owns part of one or both</label>
+      <label><input type="radio" name="others" value="unsure"> I'm not sure</label>
+    </div>
+  </section>
+
+  <!-- 2 -->
+  <section class="step" data-name="What that means">
+    <h2>What that means for you</h2>
+    <div id="ownAnswer"></div>
+    <p class="q">What are you hoping the rent does for the farm?</p>
+    <div class="choices">
+      <label><input type="radio" name="goal" value="income"> Show that the farm makes money</label>
+      <label><input type="radio" name="goal" value="taxes"> Lower my taxes</label>
+      <label><input type="radio" name="goal" value="separate"> Keep the venue's money and risk separate from the farm</label>
+      <label><input type="radio" name="goal" value="unsure"> I'm not totally sure yet</label>
+    </div>
+    <div class="answer" id="goalAnswer"></div>
+  </section>
+
+  <!-- 3 -->
+  <section class="step" data-name="Rent">
+    <h2>Picking a rent amount</h2>
+    <p>There's no formula. What matters is that the number is reasonable, it's written down, and it actually gets paid. Slide these around to try your own numbers.</p>
+    <div class="slider"><div class="h"><label for="events">Events per season</label><b id="vEvents"></b></div><input type="range" id="events" min="0" max="40" step="1" value="12"></div>
+    <div class="slider"><div class="h"><label for="fee">What a couple pays you</label><b id="vFee"></b></div><input type="range" id="fee" min="500" max="12000" step="100" value="3000"></div>
+    <div class="slider"><div class="h"><label for="rent">Rent to the farm per event</label><b id="vRent"></b></div><input type="range" id="rent" min="0" max="3000" step="25" value="500"></div>
+    <div class="split" aria-hidden="true">
+      <div class="track"><i id="rentBar"></i><span class="l" id="barL"></span><span class="r" id="barR"></span></div>
+      <div class="legend"><span>Rent to the farm</span><span>What the venue keeps</span></div>
+    </div>
+    <p class="big" id="rentSum"></p>
+    <p>If the farm and venue end up with different owners, the IRS can change rent that's way off from what strangers would agree to <span class="cite">(<a href="https://www.law.cornell.edu/uscode/text/26/482" target="_blank" rel="noopener">IRC 482</a>)</span>. What other venues or fields nearby charge is a good place to start.</p>
+    <p class="q">In a sentence or two, how did you land on this number?</p>
+    <textarea id="why" placeholder="For example: another barn venue nearby charges about the same, and it's a fair share of what we take in."></textarea>
+    <p class="q" style="margin-top:28px">About the lease itself</p>
+    <p>In Connecticut it should be in writing and signed <span class="cite">(<a href="https://cga.ct.gov/current/pub/chap_923.htm" target="_blank" rel="noopener">CGS 52-550</a>)</span>. If it runs longer than a year, it should also be recorded with the town <span class="cite">(<a href="https://cga.ct.gov/current/pub/chap_821.htm#sec_47-19" target="_blank" rel="noopener">CGS 47-19</a>)</span>. Pay the rent from the venue's bank account to the farm's on a set schedule, so there's a record.</p>
+  </section>
+
+  <!-- 4 -->
+  <section class="step" data-name="Things to check">
+    <h2>A few things to check before next season</h2>
+    <p>These come up for most farm venues in Connecticut. Mark each one, and anything you need to ask about goes on your list.</p>
+    <p class="count" id="count"></p>
+    <div id="items"></div>
+  </section>
+
+  <!-- 5 -->
+  <section class="step" data-name="Your list">
+    <h2>Your list for the accountant</h2>
+    <p>This is built from your answers. Download it and bring it to your accountant or attorney, or print it.</p>
+    <ol class="list" id="finalList"></ol>
+    <div class="row">
+      <button type="button" id="dl">Download my list</button>
+      <button type="button" class="plain" id="pr">Print</button>
+      <span class="status" id="dlStatus" aria-live="polite"></span>
+    </div>
+  </section>
+
+  <!-- 6 -->
+  <section class="step" data-name="Your thoughts">
+    <h2>Last thing, what did you think?</h2>
+    <p>This is the first version, and honestly I'd rather hear what's off than guess. If it's useful, I'd like to bring it to my class and build it out into something you could keep using.</p>
+    <p class="q">Was this helpful?</p>
+    <div class="choices">
+      <label><input type="radio" name="helpful" value="Yes"> Yes</label>
+      <label><input type="radio" name="helpful" value="Somewhat"> Somewhat</label>
+      <label><input type="radio" name="helpful" value="Not really"> Not really</label>
+    </div>
+    <p class="q">Was anything confusing, or wrong for your situation?</p>
+    <textarea id="fbWrong"></textarea>
+    <p class="q">Would you want me to bring this to my class to keep working on?</p>
+    <div class="choices">
+      <label><input type="radio" name="cls" value="Yes"> Yes</label>
+      <label><input type="radio" name="cls" value="Maybe later"> Maybe later</label>
+      <label><input type="radio" name="cls" value="No thanks"> No thanks</label>
+    </div>
+    <p class="q">Anything else?</p>
+    <textarea id="fbElse"></textarea>
+    <div class="row" style="margin-top:20px">
+      <button type="button" id="copy">Copy my answers</button>
+      <span class="status" id="copyStatus" aria-live="polite"></span>
+    </div>
+    <p class="small">Then paste them into a reply to my email, or send them to soham.shah@uconn.edu.</p>
+    <textarea id="copyBox" readonly hidden aria-label="Your answers"></textarea>
+    <div class="thanks"><img src="soham.jpg" alt="Soham"><p style="margin:0">Thanks for taking the time, Shelby.<br>Soham</p></div>
+  </section>
+
+  <div class="nav">
+    <button type="button" class="plain" id="back">Back</button>
+    <button type="button" id="next">Let's start</button>
+  </div>
+</div>
+
+<script>
+(function(){
+  const KEY='farm-venue-guide-v3';
+  let s={};
+  try{s=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){s={}}
+  const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(s))}catch(e){}};
+  const $=id=>document.getElementById(id);
+  const val=n=>{const el=document.querySelector('input[name="'+n+'"]:checked');return el?el.value:''};
+  const money=n=>'$'+Math.round(n).toLocaleString('en-US');
+  const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const cite=(href,label)=>' <span class="cite">(<a href="'+href+'" target="_blank" rel="noopener">'+label+'</a>)</span>';
+
+  const ITEMS=[
+    {id:'sales',t:'Sales tax on the tent, tables and chairs',p:'Renting out land isn’t taxed, but renting out things like a tent or chairs is, at 6.35%, and that needs a sales tax permit. How your contract lists them can matter.',src:'https://www.cga.ct.gov/current/pub/chap_219.htm',sl:'CGS 12-407',ask:'Do I need a Connecticut sales tax permit, and how should my contracts list the tent, tables and chairs?'},
+    {id:'tent',t:'A permit for the tent',p:'Tents over 400 square feet usually need fire marshal approval, and temporary tents are limited to 180 days a year. Worth a call to the Mansfield fire marshal.',src:'https://portal.ct.gov/-/media/das/office-of-state-building-inspector/2022-state-codes/2022-csfsc-final.pdf',sl:'CT Fire Safety Code',ask:'Does my seasonal tent need a permit, and does the 180-day limit apply to it?'},
+    {id:'ins',t:'Insurance that covers paid events',p:'Connecticut’s law protecting landowners doesn’t apply once you charge a fee, and farm or homeowner’s policies often exclude events. Your insurance is most of your protection.',src:'https://cga.ct.gov/current/pub/chap_925.htm',sl:'CGS 52-557f',ask:'Does my insurance cover paid weddings, and do I need liability and liquor liability coverage?'},
+    {id:'alc',t:'Caterers and alcohol',p:'Whoever serves alcohol needs a caterer liquor permit, and Connecticut can hold them liable if they over-serve someone. Your contract can require couples’ vendors to bring their own permit and insurance.',src:'https://portal.ct.gov/dcp/liquor-control-division/caterer-permit-off-premises',sl:'CT DCP',ask:'What should my contract require from caterers and bartenders?'},
+    {id:'pa490',t:'Farmland tax rate (PA 490)',p:'If the land is taxed as farmland, the venue area might not qualify the same way. Moving land into an LLC can also count as a sale and trigger an extra tax if it’s within 10 years.',src:'https://www.cga.ct.gov/current/pub/chap_203.htm',sl:'CGS 12-107a',ask:'Does the venue change my PA 490 farmland assessment? Would moving the land into an LLC trigger conveyance tax?'},
+    {id:'qtr',t:'Quarterly tax payments',p:'With the venue bringing in money, your estimated payments may need to go up. Federal and Connecticut are both due April 15, June 15, September 15 and January 15.',src:'https://www.irs.gov/pub/irs-pdf/f1040es.pdf',sl:'IRS Form 1040-ES',ask:'Should my quarterly estimated payments go up now that the venue earns money?'},
+    {id:'llc',t:'LLC annual report',p:'Each Connecticut LLC files a report between January 1 and March 31 ($80). Skip it and the LLC can be dissolved.',src:'https://business.ct.gov/knowledge-base/articles/domestic-annual-report-forms-and-fees',sl:'CT Secretary of the State',ask:'Are my LLC annual reports filed and up to date?'}
+  ];
+  const itemsWrap=$('items');
+  ITEMS.forEach(it=>{
+    const d=document.createElement('div');d.className='item';d.id='item_'+it.id;
+    d.innerHTML='<p class="t"><svg viewBox="0 0 24 24"><circle class="ring" cx="12" cy="12" r="10"/><path class="tick" d="M7 12.5l3.2 3.2L17 9"/></svg><span></span></p><p></p><p class="small">Source: <a target="_blank" rel="noopener"></a></p><div class="tri" role="radiogroup"></div>';
+    d.querySelector('.t span').textContent=it.t;
+    d.querySelectorAll('p')[1].textContent=it.p;
+    const a=d.querySelector('a');a.href=it.src;a.textContent=it.sl;
+    const tri=d.querySelector('.tri');tri.setAttribute('aria-label',it.t);
+    [['ok','Already handled'],['ask','Need to ask'],['na','Doesn’t apply']].forEach(([v,l])=>{
+      const lab=document.createElement('label');if(v==='ask')lab.className='a';
+      const inp=document.createElement('input');inp.type='radio';inp.name='it_'+it.id;inp.value=v;
+      lab.append(inp,document.createTextNode(l));tri.append(lab);
+    });
+    itemsWrap.append(d);
+  });
+
+  document.querySelectorAll('input[type=radio]').forEach(el=>{
+    if(s[el.name]===el.value) el.checked=true;
+    el.addEventListener('change',()=>{s[el.name]=el.value;save();render()});
+  });
+  ['events','fee','rent','why','fbWrong','fbElse'].forEach(id=>{
+    const el=$(id);if(s[id]!==undefined) el.value=s[id];
+    el.addEventListener('input',()=>{s[id]=el.value;save();render()});
+  });
+
+  function ownText(){
+    const land=val('land'),others=val('others');
+    if(!land||!others) return ['Go back and answer both questions, and this will explain what they mean.'];
+    if(land==='unsure'||others==='unsure') return [
+      'That’s fine, and it’s the first thing to find out. Your deed or the town assessor’s record shows who owns the land, and business.ct.gov shows which LLCs exist and who’s on them.',
+      'Until that’s clear, it’s hard to say whether a lease would do anything, so I put it at the top of your list.'];
+    if(land==='family') return [
+      'Then the lease really starts with them. The farm can only rent out land it has the right to use, so either your family member leases the land to the farm first, or they lease it straight to the venue.',
+      'Rent paid to them would be real income on their taxes, so it should be a fair amount, written down and actually paid. It’s worth asking whether the farm needs to be in the middle at all.'];
+    if(land==='me'&&others==='no') return [
+      'If you own the land, the farm and the venue all by yourself, then for federal taxes it’s all you. A one-owner LLC is usually ignored for income tax, and its income just goes on your own return.',
+      'So rent from the venue to the farm would be you paying yourself. It wouldn’t show up as farm income, and the venue couldn’t deduct it.'+cite('https://www.law.cornell.edu/cfr/text/26/301.7701-3','Treas. Reg. 301.7701-3'),
+      'That doesn’t mean a lease is pointless. It can still help keep the two businesses’ money and risk apart. It just may not do the income part.'];
+    return [
+      'Since someone else shares ownership, the rent can be real: income for one side and a cost the other side can deduct. That’s why it needs to be a fair amount.',
+      'An LLC with two owners, even spouses, usually files its own partnership return, so how the rent shows up depends on who owns what share. That one’s for your accountant.'];
+  }
+  const GOALS={
+    income:'Rent for land is reported as rental income, not farming income.'+cite('https://www.irs.gov/publications/p225','IRS Pub 225')+' So even when rent is real, it won’t count as the farm making money from farming, and it won’t help with the $2,500 of farm sales the state looks for on the farmer tax permit.',
+    taxes:'Whether rent lowers your taxes depends on who owns what. If it’s all you, it doesn’t change your taxes. If there are other owners, it can shift income between people, but it has to be a fair amount. Your accountant can run the numbers.',
+    separate:'This is where a lease, separate bank accounts and keeping each business’s records apart really help. Mixing money between businesses is one of the main reasons a court ignores an LLC’s protection.',
+    unsure:'That’s okay. It’s a good question to start with when you sit down with your accountant: “What would a lease actually do for me?” I put it on your list.'
+  };
+
+  function chip(id,text,kind){
+    const g=$(id);g.setAttribute('class','chip'+(kind?' '+kind:''));
+    const t=g.querySelector('text'),r=g.querySelector('rect');t.textContent=text;
+    const w=Math.max(60,text.length*9.5+30);r.setAttribute('x',-w/2);r.setAttribute('width',w);
+  }
+  function scene(){
+    const land=val('land'),others=val('others');
+    const L={me:['You',''],joint:['You + partner',''],family:['Family','fam'],unsure:['Not sure','q']}[land]||['?','q'];
+    const B={no:['You',''],yes:['Shared',''],unsure:['Not sure','q']}[others]||['?','q'];
+    chip('chipLand',L[0],L[1]);chip('chipFarm',B[0],B[1]);chip('chipVenue',B[0],B[1]);
+    const flow=$('flow'),note=$('flowNote'),foot=$('sceneFoot');
+    if(land==='family'){flow.setAttribute('d','M430 34 C380 -10 160 -10 120 40');note.setAttribute('x','280');note.textContent='rent goes to the landowner';}
+    else{flow.setAttribute('d','M430 34 C400 0 320 0 300 26');note.setAttribute('x','370');note.textContent='rent';}
+    foot.textContent=(land==='me'&&others==='no')?'All three are you, so the rent goes from you to you.':(land&&others&&land!=='unsure'&&others!=='unsure'?'Different owners, so the rent is real money changing hands.':'');
+  }
+
+  let shown={inc:0,rent:0};
+  function countTo(el,from,to,fmt){
+    const t0=performance.now(),d=450;
+    const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+    function f(t){const k=reduce?1:Math.min(1,(t-t0)/d);const v=from+(to-from)*(1-Math.pow(1-k,3));el.textContent=fmt(v);if(k<1)requestAnimationFrame(f)}
+    requestAnimationFrame(f);
+  }
+  function render(){
+    scene();
+    $('ownAnswer').innerHTML=ownText().map(t=>'<p>'+t+'</p>').join('');
+    const g=val('goal');$('goalAnswer').innerHTML=g?'<p>'+GOALS[g]+'</p>':'';
+    const n=+$('events').value||0,fee=+$('fee').value||0,r=+$('rent').value||0;
+    $('vEvents').textContent=n;$('vFee').textContent=money(fee);$('vRent').textContent=money(r);
+    const inc=n*fee,rent=Math.min(n*r,inc||n*r),pct=inc?Math.round(rent/inc*100):0;
+    $('rentBar').style.width=(inc?Math.min(100,rent/inc*100):0)+'%';
+    $('barL').textContent=pct>=12?pct+'%':'';$('barR').textContent=pct<=85?(100-pct)+'%':'';
+    $('rentSum').innerHTML='That’s <b id="cRent"></b> a season to the farm, out of about <b id="cInc"></b> the venue brings in.';
+    countTo($('cRent'),shown.rent,n*r,money);countTo($('cInc'),shown.inc,inc,money);shown={inc,rent:n*r};
+    let ask=0,done=0;
+    ITEMS.forEach(it=>{const v=val('it_'+it.id);$('item_'+it.id).className='item'+(v?' '+v:'');if(v)done++;if(v==='ask')ask++});
+    $('count').textContent=done+' of '+ITEMS.length+' marked'+(ask?' · '+ask+' to ask about':'');
+    $('finalList').innerHTML=buildList().map((q,i)=>'<li style="animation-delay:'+(i*70)+'ms">'+esc(q)+'</li>').join('');
+  }
+
+  function buildList(){
+    const q=[];const land=val('land'),others=val('others'),goal=val('goal');
+    if(land==='unsure'||others==='unsure') q.push('Who legally owns the land, the farm and the venue? Which ones are LLCs, and how is each one taxed?');
+    if(land==='family') q.push('Since a family member owns the land, who should the lease be between, and does the farm need to be part of it?');
+    q.push(land==='me'&&others==='no'?'Since the land, farm and venue are all mine, does rent between them change anything on my taxes? If not, is a lease still worth having?':'What would a lease between the farm and the venue actually do for me?');
+    if(goal==='income') q.push('Rent isn’t farming income. What would help the farm count as a for-profit business?');
+    q.push('Should the venue be reported on Schedule C or Schedule E, given the tent, setup and what I do on event days?');
+    const n=+$('events').value||0,r=+$('rent').value||0;
+    q.push('Is '+money(r)+' per event ('+money(n*r)+' a season) a reasonable rent? Should an attorney write the lease, and does it need to be recorded?');
+    ITEMS.forEach(it=>{if(val('it_'+it.id)==='ask') q.push(it.ask)});
+    return q;
+  }
+
+  // read aloud
+  const synth=window.speechSynthesis;let reading=false,voice=null;
+  function pickVoice(){
+    const vs=synth.getVoices().filter(v=>/^en(-|_)?(US|GB)?/i.test(v.lang));
+    const pref=['Natural','Google US English','Samantha','Aria','Jenny','Ava','Allison','Google UK English Female'];
+    for(const p of pref){const v=vs.find(v=>v.name.includes(p));if(v)return v}
+    return vs[0]||null;
+  }
+  if(synth&&window.SpeechSynthesisUtterance){
+    $('listen').hidden=false;
+    voice=pickVoice();synth.onvoiceschanged=()=>{voice=pickVoice()};
+  }
+  function clearHL(){document.querySelectorAll('.reading').forEach(e=>e.classList.remove('reading'))}
+  function speakText(el){
+    const c=el.cloneNode(true);c.querySelectorAll('.cite,svg').forEach(x=>x.remove());
+    if(el.classList.contains('choices')) return 'You can pick: '+[...el.querySelectorAll('label')].map(l=>l.textContent.trim()).join('; or ')+'.';
+    return c.textContent.replace(/\s+/g,' ').trim();
+  }
+  function readStep(){
+    if(!reading) return;
+    synth.cancel();clearHL();
+    const step=steps[cur];
+    const parts=[...step.querySelectorAll('h1,h2,p,.choices,li,.item .t span')].filter(e=>!e.closest('.small')&&!e.classList.contains('small')&&!e.closest('.tri')&&!e.classList.contains('t')&&e.offsetParent!==null&&!(e.tagName==='P'&&e.closest('.choices')));
+    parts.forEach(el=>{
+      const text=speakText(el);if(!text)return;
+      const u=new SpeechSynthesisUtterance(text);if(voice)u.voice=voice;u.rate=1;
+      u.onstart=()=>{clearHL();el.classList.add('reading');if(el.getBoundingClientRect().top>innerHeight*.7)el.scrollIntoView({block:'center',behavior:'smooth'})};
+      u.onend=()=>el.classList.remove('reading');
+      synth.speak(u);
+    });
+  }
+  $('listen').addEventListener('click',()=>{
+    reading=!reading;const b=$('listen');b.classList.toggle('on',reading);b.setAttribute('aria-pressed',reading);
+    b.querySelector('.o').textContent=reading?'reading':'Read it to me';
+    if(reading)readStep();else{synth.cancel();clearHL()}
+  });
+
+  const steps=[...document.querySelectorAll('.step')];
+  let cur=Math.min(+s.step||0,steps.length-1);
+  function show(i,dir){
+    cur=i;s.step=i;save();
+    steps.forEach((el,k)=>{el.classList.toggle('on',k===i);el.classList.toggle('back',dir<0)});
+    $('where').textContent=i===0?'Introduction':'Step '+i+' of '+(steps.length-1)+' · '+steps[i].dataset.name;
+    $('barFill').style.width=(i/(steps.length-1)*100)+'%';
+    $('back').hidden=i===0;
+    $('next').hidden=i===steps.length-1;
+    $('next').textContent=i===0?'Let’s start':'Next';
+    render();
+    if(dir) document.querySelector('.top').scrollIntoView({behavior:'smooth'});
+    setTimeout(readStep,350);
+  }
+  $('next').addEventListener('click',()=>show(Math.min(cur+1,steps.length-1),1));
+  $('back').addEventListener('click',()=>show(Math.max(cur-1,0),-1));
+
+  function listDoc(){
+    const n=+$('events').value||0,fee=+$('fee').value||0,r=+$('rent').value||0;
+    const names={me:'I own it',joint:'I own it with my spouse or partner',family:'A family member owns it',unsure:'Not sure'};
+    const oth={no:'No, both are just me',yes:'Yes, someone else owns part',unsure:'Not sure'};
+    const items=ITEMS.map(it=>{const v=val('it_'+it.id);return '<li>'+esc(it.t)+': '+(v==='ok'?'already handled':v==='ask'?'need to ask':v==='na'?'doesn’t apply':'not marked')+'</li>'}).join('');
+    return '<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Questions for my accountant</title>'+
+      '<style>body{font-family:Georgia,serif;max-width:640px;margin:40px auto;padding:0 16px;line-height:1.6;color:#2B2A27}h1{font-size:26px}h2{font-size:19px;margin-top:28px}li{margin-bottom:8px}.s{font-size:13px;color:#6B675E}</style></head><body>'+
+      '<h1>Questions for my accountant</h1><p class="s">Farm and venue rent. Put together with Soham Shah (UConn). Not legal, tax or financial advice.</p>'+
+      '<h2>Questions</h2><ol>'+buildList().map(q=>'<li>'+esc(q)+'</li>').join('')+'</ol>'+
+      '<h2>My situation</h2><ul><li>Who owns the land: '+esc(names[val('land')]||'not answered')+'</li><li>Anyone else own part of the farm or venue: '+esc(oth[val('others')]||'not answered')+'</li></ul>'+
+      '<h2>Rent I’m thinking about</h2><p>'+n+' events a season at '+money(fee)+' each, with '+money(r)+' per event to the farm: '+money(n*r)+' a season out of '+money(n*fee)+'.</p>'+
+      ($('why').value.trim()?'<p>Why: '+esc($('why').value.trim())+'</p>':'')+
+      '<h2>Things to check</h2><ul>'+items+'</ul></body></html>';
+  }
+  $('dl').addEventListener('click',()=>{
+    const st=$('dlStatus');
+    try{
+      const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([listDoc()],{type:'text/html'}));a.download='questions-for-my-accountant.html';
+      document.body.append(a);a.click();a.remove();st.textContent='Downloaded.';
+    }catch(e){st.textContent='Download didn’t work here. Try Print instead.'}
+  });
+  $('pr').addEventListener('click',()=>window.print());
+
+  $('copy').addEventListener('click',()=>{
+    const text=['Feedback on the farm and venue rent guide','',
+      'Helpful: '+(val('helpful')||'(not answered)'),
+      'Confusing or wrong: '+($('fbWrong').value.trim()||'(nothing)'),
+      'Bring it to the class: '+(val('cls')||'(not answered)'),
+      'Anything else: '+($('fbElse').value.trim()||'(nothing)')].join('\n');
+    const st=$('copyStatus'),box=$('copyBox');
+    const fallback=()=>{box.hidden=false;box.value=text;box.focus();box.select();st.textContent='Copying is blocked here. It’s selected below, so press Ctrl+C (or Cmd+C).'};
+    try{
+      if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(()=>{st.textContent='Copied. Paste it into an email to me.'},fallback);
+      else fallback();
+    }catch(e){fallback()}
+  });
+
+  show(cur,0);
+})();
+</script>
+</body>
+</html>
