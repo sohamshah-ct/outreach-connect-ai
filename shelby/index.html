@@ -184,6 +184,25 @@ button[hidden]{display:none}
 @media (max-width:480px){h1{font-size:29px}h2{font-size:24px}body{font-size:17px}.band{height:150px}.faces img{width:72px;height:72px}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 @media print{.band,.faces,.top,.nav,.row,button{display:none!important}.step{display:block!important}}
+/* pictures on the text steps */
+.pic{border:1px solid var(--rule);border-radius:16px;overflow:hidden;margin:4px 0 22px;background:var(--bg)}
+.pic.short{aspect-ratio:360/130}
+.pic[hidden]{display:none}
+.stage-art .ques{font-size:22px;font-weight:700;fill:var(--ochre)}
+.bob{animation:bob 1.6s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(5px)}}
+.chat{display:flex;flex-direction:column;gap:12px;margin:4px 0 24px;font-family:var(--sans);font-size:16px}
+.msg{display:flex;align-items:flex-end;gap:10px}
+.msg.you{justify-content:flex-end}
+.msg img{width:44px;height:44px;border-radius:50%;object-fit:cover;flex:none}
+.bubble{padding:10px 14px;border-radius:16px;max-width:70%;animation:pop .5s cubic-bezier(.3,1.5,.5,1) both;transform-origin:0 100%}
+.me .bubble{background:var(--green-wash);border-bottom-left-radius:4px;animation-delay:.2s}
+.you .bubble{background:var(--ochre-wash);border-bottom-right-radius:4px;animation-delay:.9s;transform-origin:100% 100%}
+.typing{display:inline-flex;gap:4px;padding:4px 2px}
+.typing i{width:7px;height:7px;border-radius:50%;background:var(--ochre);animation:dot 1.2s ease-in-out infinite}
+.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
+@keyframes dot{0%,60%,100%{transform:none;opacity:.5}30%{transform:translateY(-5px);opacity:1}}
+
 /* glossary */
 .term{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cursor:help;border-bottom:2px dotted var(--green);border-radius:0;line-height:inherit;text-align:inherit}
 .term:hover,.term.open{background:var(--green-wash)}
@@ -212,6 +231,7 @@ button[hidden]{display:none}
     <h1>Hi Shelby,</h1>
     <p>On our call you said you want the farm to rent the field to the venue, so the farm has some income and everything is set up the right way. I've been looking into it since, and I put this together so you don't have to dig through a pile of tax rules to figure out what matters for you.</p>
     <p>First there's a one-minute walkthrough of the basics, no tax background needed. Then a few short questions, and based on your answers it shows what applies to you. At the end you get a list of questions to bring to your accountant, which you can download and keep.</p>
+    <div class="pic stage-art short" id="picIntro" aria-hidden="true"></div>
     <p>If you'd rather listen than read, tap "Read it to me" at the top and it'll read each step out loud.</p>
     <p>Words with a <button type="button" class="term demo">dotted underline</button> can be tapped for a quick explanation. And the small links in parentheses, like <span class="cite"><a href="https://cga.ct.gov/current/pub/chap_923.htm" target="_blank" rel="noopener">CGS 52-550</a></span>, are the exact law or IRS rule I got something from, in case you or your accountant want to check it.</p>
     <p>One thing to be upfront about: I'm an accounting student, not a CPA or a lawyer, so I can't actually give you tax or legal advice. This is just what I found in the IRS and Connecticut rules, with links so you can check them, and your accountant should have the final say.</p>
@@ -284,6 +304,7 @@ button[hidden]{display:none}
   <!-- 2 -->
   <section class="step" data-name="What that means">
     <h2>What that means for you</h2>
+    <div class="pic stage-art" id="picOwn" aria-hidden="true"></div>
     <div id="ownAnswer"></div>
     <p class="q">What are you hoping the rent does for the farm?</p>
     <div class="choices">
@@ -292,6 +313,7 @@ button[hidden]{display:none}
       <label><input type="radio" name="goal" value="separate"> Keep the venue's money and risk separate from the farm</label>
       <label><input type="radio" name="goal" value="unsure"> I'm not totally sure yet</label>
     </div>
+    <div class="pic stage-art short" id="picGoal" aria-hidden="true" hidden></div>
     <div class="answer" id="goalAnswer"></div>
   </section>
 
@@ -325,6 +347,7 @@ button[hidden]{display:none}
   <!-- 5 -->
   <section class="step" data-name="Your list">
     <h2>Your list for the accountant</h2>
+    <div class="pic stage-art short" id="picList" aria-hidden="true"></div>
     <p>This is built from your answers. Download it and bring it to your accountant or attorney, or print it.</p>
     <ol class="list" id="finalList"></ol>
     <div class="row">
@@ -337,6 +360,10 @@ button[hidden]{display:none}
   <!-- 6 -->
   <section class="step" data-name="Your thoughts">
     <h2>Last thing, what did you think?</h2>
+    <div class="chat" aria-hidden="true">
+      <div class="msg me"><img src="soham.jpg" alt=""><div class="bubble">So, what did you think?</div></div>
+      <div class="msg you"><div class="bubble"><span class="typing"><i></i><i></i><i></i></span></div><img src="shelby-face.jpg" alt=""></div>
+    </div>
     <p>I'd appreciate any feedback. And if you want, we can build more cool stuff next semester.</p>
     <p class="q">Was this helpful?</p>
     <div class="choices">
@@ -543,7 +570,7 @@ button[hidden]{display:none}
     ITEMS.forEach(it=>{const v=val('it_'+it.id);$('item_'+it.id).className='item'+(v?' '+v:'');if(v)done++;if(v==='ask')ask++});
     $('count').textContent=done+' of '+ITEMS.length+' marked'+(ask?' · '+ask+' to ask about':'');
     $('finalList').innerHTML=buildList().map((q,i)=>'<li style="animation-delay:'+(i*70)+'ms">'+esc(q)+'</li>').join('');
-    if(typeof steps!=='undefined') termify(steps[cur]);
+    if(typeof steps!=='undefined'){drawPics();termify(steps[cur]);}
   }
 
   function buildList(){
@@ -627,6 +654,63 @@ button[hidden]{display:none}
     {h:'Three more things venues usually need',p:'Separate from rent, venues usually need insurance that covers paid events, a permit for the tent, and a sales tax permit for renting out things like chairs. We’ll go through those near the end.',
      art:'<path class="gr" d="M14 178 H346"/>'+tent(180,176,0,.8)+badge(70,50,.3,'Insurance')+badge(180,40,.6,'Tent permit')+badge(290,50,.9,'Sales tax permit')}
   ];
+  // pictures for the text steps
+  const svg=(h,inner)=>'<svg viewBox="0 0 360 '+h+'">'+inner+'</svg>';
+  const bigPerson=(x,y,d,label,fill)=>'<g transform="translate('+x+','+y+')"><g '+D(d)+'><circle cx="0" cy="-62" r="15" class="ln '+(fill||'fo')+'"/><path class="ln '+(fill||'fo')+'" d="M-28 0 V-26 Q-28 -42 0 -42 Q28 -42 28 -26 V0 Z"/></g></g>'+(label?lbl(x,y+20,label,d+.2,'sm'):'');
+  const step=(x,d,inner,label)=>'<g transform="translate('+x+',46)"><g '+D(d)+'><circle r="22" class="bd"/>'+inner+'</g></g>'+lbl(x,88,label,d+.2,'sm');
+  function introPic(){
+    return svg(130,'<path class="dash draw" style="animation-delay:.2s" d="M48 46 H312"/>'+
+      step(48,.1,'<path class="ln" d="M-6 -9 L9 0 L-6 9 Z" style="fill:var(--green)"/>','The basics')+
+      step(136,.45,'<text class="ques" text-anchor="middle" y="8" style="fill:var(--green)">?</text>','Questions')+
+      step(224,.8,'<path class="ok" d="M-9 1 l6 6 12 -13"/>','What applies')+
+      step(312,1.15,'<path class="ln" d="M0 -10 V6 M-7 0 L0 7 L7 0 M-10 11 H10"/>','Your list')+
+      lbl(180,116,'about 5 minutes start to finish',1.5,'ac'));
+  }
+  function ownPic(){
+    const land=val('land'),others=val('others');
+    if(!land||!others) return svg(190,bigPerson(180,150,0)+lbl(180,30,'answer the last step first',.3,'ac'));
+    if(land==='unsure'||others==='unsure') return svg(190,bigPerson(180,160,0)+
+      '<g class="pop" style="animation-delay:.3s"><text class="ques" x="130" y="70">?</text></g><g class="pop" style="animation-delay:.5s"><text class="ques" x="222" y="58">?</text></g><g class="pop" style="animation-delay:.7s"><text class="ques" x="244" y="100">?</text></g>'+
+      '<g transform="translate(110,120)"><g '+D(.9)+'><circle r="14" class="ln" style="fill:var(--paper)"/><path class="ln" d="M10 10 L22 22"/></g></g>'+lbl(180,30,'find this out first',.4,'ac'));
+    if(land==='me'&&others==='no') return svg(190,
+      '<g transform="translate(180,170)"><g '+D(0)+'><circle cx="0" cy="-112" r="18" class="ln fo"/><path class="ln fo" d="M-60 0 V-60 Q-60 -88 0 -88 Q60 -88 60 -60 V0 Z"/></g></g>'+
+      '<g '+D(.3)+'><rect x="128" y="112" width="40" height="30" rx="4" class="ln fg"/></g><g '+D(.45)+'><rect x="192" y="112" width="40" height="30" rx="4" class="ln fg"/></g>'+
+      lbl(148,160,'venue',.5,'sm')+lbl(212,160,'farm',.6,'sm')+
+      '<path class="dash" d="M148 112 C156 76 204 76 212 112"/>'+coin('M148 112 C156 76 204 76 212 112',2.2,.6)+lbl(180,24,'same person, just a different pocket',.7,'ac'));
+    const right=land==='family'?'family (land)':'other owner';
+    return svg(190,bigPerson(80,150,0,'you (venue)')+bigPerson(280,150,.25,right,'fg')+
+      '<path class="dash" d="M108 92 C150 40 210 40 252 92"/>'+coin('M108 92 C150 40 210 40 252 92',2.2,.5)+
+      lbl(180,28,land==='family'?'rent goes to the landowner':'real money changing hands',.6,'ac'));
+  }
+  function goalPic(g){
+    const box=(x,d,cls,label)=>'<g transform="translate('+x+',96)"><g '+D(d)+'><path class="ln '+cls+'" d="M-56 0 V-36 H56 V0 Z"/></g></g>'+lbl(x,118,label,d+.2,'sm');
+    if(g==='income') return svg(130,box(100,0,'fg','farm income')+box(260,.15,'fo','rental income')+
+      '<g transform="translate(260,52)"><g class="drop cn" style="animation-delay:.5s"><circle r="11"/><text text-anchor="middle" y="4">$</text></g></g>'+
+      '<g transform="translate(100,52)"><g '+D(.8)+'><path class="ln" d="M-8 -8 L8 8 M8 -8 L-8 8" style="stroke:var(--ochre)"/></g></g>'+lbl(180,22,'rent lands in this bucket',.9,'ac'));
+    if(g==='taxes') return svg(130,'<g transform="translate(180,108)"><g '+D(0)+'><rect x="-34" y="-86" width="68" height="86" rx="5" class="ln fo"/></g><path class="ln draw" style="animation-delay:.3s" d="M-22 -70 H22 M-22 -58 H22 M-22 -46 H12 M-22 -34 H22"/><g class="pop" style="animation-delay:1s"><text class="ques" x="12" y="-8">?</text></g></g>'+
+      lbl(70,70,'all you:',.4,'sm')+lbl(70,90,'no change',.5,'ac')+lbl(290,70,'other owners:',.6,'sm')+lbl(290,90,'it can shift',.7,'ac'));
+    if(g==='separate') return svg(130,box(110,0,'fg','venue account')+box(250,.15,'fo','farm account')+
+      '<path class="ln draw" style="animation-delay:.4s;stroke:var(--ochre);stroke-width:3" d="M180 30 V104"/>'+
+      '<g transform="translate(110,74)"><g class="drop cn" style="animation-delay:.7s"><circle r="10"/><text text-anchor="middle" y="4">$</text></g></g><g transform="translate(250,74)"><g class="drop cn" style="animation-delay:.9s"><circle r="10"/><text text-anchor="middle" y="4">$</text></g></g>'+lbl(180,22,'each keeps its own money',1,'ac'));
+    return svg(130,bigPerson(110,104,0,'',undefined).replace('translate(110,104)','translate(110,104) scale(.8)')+
+      '<g transform="translate(200,50)"><g '+D(.3)+'><rect x="-10" y="-24" width="150" height="40" rx="14" class="ln" style="fill:var(--paper)"/><text class="sm" x="65" y="1" text-anchor="middle">what would a lease</text><text class="sm" x="65" y="15" text-anchor="middle">do for me?</text></g></g>'+lbl(240,110,'a good first question',.6,'ac'));
+  }
+  function listPic(n){
+    const k=Math.min(n,7);let lines='';
+    for(let i=0;i<k;i++){const y=-82+i*12;lines+='<rect x="-26" y="'+(y-4)+'" width="7" height="7" rx="1.5" class="ln pop" style="animation-delay:'+(.3+i*.15)+'s;fill:var(--paper)"/><path class="ln draw" style="animation-delay:'+(.35+i*.15)+'s" d="M-14 '+y+' H'+(14+((i*7)%10))+'"/>';}
+    return svg(130,'<g transform="translate(150,122)"><g '+D(0)+'><rect x="-36" y="-104" width="72" height="104" rx="6" class="ln fo"/><rect x="-14" y="-110" width="28" height="12" rx="3" class="ln" style="fill:var(--paper)"/></g>'+lines+'</g>'+
+      lbl(260,52,n+' question'+(n===1?'':'s'),.4,'lb')+lbl(260,72,'ready to bring',.5,'sm')+
+      '<g transform="translate(260,98)"><g class="bob"><path class="ln" d="M0 -10 V6 M-7 0 L0 7 L7 0" style="stroke:var(--green)"/></g></g>');
+  }
+  let picKeys={};
+  function drawPics(){
+    if(!picKeys.intro){$('picIntro').innerHTML=introPic();picKeys.intro=1}
+    const ok=val('land')+'|'+val('others');if(picKeys.own!==ok){$('picOwn').innerHTML=ownPic();picKeys.own=ok}
+    const g=val('goal');$('picGoal').hidden=!g;if(g&&picKeys.goal!==g){$('picGoal').innerHTML=goalPic(g);picKeys.goal=g}
+    const n=buildList().length;if(picKeys.list!==n){$('picList').innerHTML=listPic(n);picKeys.list=n}
+  }
+  function replayPics(){picKeys={};drawPics()}
+
   let idea=0;
   const dots=$('dots');
   IDEAS.forEach((_,i)=>{const b=document.createElement('button');b.type='button';b.setAttribute('aria-label','Idea '+(i+1));b.addEventListener('click',()=>setIdea(i));dots.append(b)});
@@ -648,6 +732,7 @@ button[hidden]{display:none}
   const steps=[...document.querySelectorAll('.step')];
   let cur=Math.min(+s.step||0,steps.length-1);
   function show(i,dir){
+    picKeys={};
     cur=i;s.step=i;save();
     steps.forEach((el,k)=>{el.classList.toggle('on',k===i);el.classList.toggle('back',dir<0)});
     $('where').textContent=i===0?'Introduction':'Step '+i+' of '+(steps.length-1)+' · '+steps[i].dataset.name;
