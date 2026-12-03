@@ -385,12 +385,17 @@ button[hidden]{display:none}
     </div>
     <p class="q">Was anything confusing, or wrong for your situation?</p>
     <textarea id="fbWrong"></textarea>
-    <p class="q">Want to build more next semester?</p>
+    <p class="q">Next semester, my class could build you something small. Would any of these help? Pick as many as you want.</p>
     <div class="choices">
-      <label><input type="radio" name="cls" value="Yes"> Yes</label>
-      <label><input type="radio" name="cls" value="Maybe later"> Maybe later</label>
-      <label><input type="radio" name="cls" value="No thanks"> No thanks</label>
+      <label><input type="checkbox" name="build" value="A rent and money tracker that keeps the farm's and venue's money separate and adds it up for tax time"> A rent and money tracker that keeps the farm's and the venue's money separate, and adds it all up for tax time</label>
+      <label><input type="checkbox" name="build" value="A booking tracker for the venue: dates, couples, deposits and balances due"> A booking tracker for the venue: dates, couples, deposits and what's still owed</label>
+      <label><input type="checkbox" name="build" value="A vendor paperwork checklist that collects each caterer's insurance and liquor permit before the wedding"> A vendor paperwork checklist that collects each caterer's insurance and liquor permit before the wedding</label>
+      <label><input type="checkbox" name="build" value="A set-aside calculator that says how much of each wedding or photo shoot to save for taxes"> A set-aside calculator that tells you how much of each wedding or photo shoot to save for taxes</label>
+      <label><input type="checkbox" name="build" value="A page for other photographers to book photo shoots on the farm"> A page for other photographers to book photo shoots on the farm</label>
+      <label><input type="checkbox" name="build" value="None, I'm all set"> None of these, I'm all set</label>
     </div>
+    <p class="q">Or something else that takes up your time?</p>
+    <textarea id="fbIdea" placeholder="For example: answering the same questions from couples over and over"></textarea>
     <p class="q">Anything else?</p>
     <textarea id="fbElse"></textarea>
     <div class="row" style="margin-top:20px">
@@ -511,11 +516,15 @@ button[hidden]{display:none}
     itemsWrap.append(d);
   });
 
+  document.querySelectorAll('input[type=checkbox][name=build]').forEach(el=>{
+    if(Array.isArray(s.build)&&s.build.includes(el.value)) el.checked=true;
+    el.addEventListener('change',()=>{s.build=[...document.querySelectorAll('input[name=build]:checked')].map(x=>x.value);save()});
+  });
   document.querySelectorAll('input[type=radio]').forEach(el=>{
     if(s[el.name]===el.value) el.checked=true;
     el.addEventListener('change',()=>{s[el.name]=el.value;save();render()});
   });
-  ['events','fee','rent','why','fbWrong','fbElse'].forEach(id=>{
+  ['events','fee','rent','why','fbWrong','fbElse','fbIdea'].forEach(id=>{
     const el=$(id);if(s[id]!==undefined) el.value=s[id];
     el.addEventListener('input',()=>{s[id]=el.value;save();render()});
   });
@@ -794,7 +803,8 @@ button[hidden]{display:none}
     const text=['Feedback on the farm and venue rent guide','',
       'Helpful: '+(val('helpful')||'(not answered)'),
       'Confusing or wrong: '+($('fbWrong').value.trim()||'(nothing)'),
-      'Build more next semester: '+(val('cls')||'(not answered)'),
+      'Would help: '+((s.build&&s.build.length)?s.build.join('; '):'(none picked)'),
+      'Something else: '+($('fbIdea').value.trim()||'(nothing)'),
       'Anything else: '+($('fbElse').value.trim()||'(nothing)')].join('\n');
     const st=$('copyStatus'),box=$('copyBox');
     const fallback=()=>{box.hidden=false;box.value=text;box.focus();box.select();st.textContent='Copying is blocked here. It’s selected below, so press Ctrl+C (or Cmd+C).'};
