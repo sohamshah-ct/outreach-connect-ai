@@ -184,6 +184,11 @@ button[hidden]{display:none}
 @media (max-width:480px){h1{font-size:29px}h2{font-size:24px}body{font-size:17px}.band{height:150px}.faces img{width:72px;height:72px}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 @media print{.band,.faces,.top,.nav,.row,button{display:none!important}.step{display:block!important}}
+/* glossary */
+.term{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cursor:help;border-bottom:2px dotted var(--green);border-radius:0;line-height:inherit;text-align:inherit}
+.term:hover,.term.open{background:var(--green-wash)}
+.tip{position:absolute;z-index:30;max-width:300px;background:var(--ink);color:var(--bg);font-family:var(--sans);font-size:15px;line-height:1.45;padding:12px 14px;border-radius:10px;box-shadow:0 6px 24px rgba(0,0,0,.2);animation:fade .2s ease both}
+.tip b{display:block;margin-bottom:2px}
 </style>
 </head>
 <body>
@@ -208,6 +213,7 @@ button[hidden]{display:none}
     <p>On our call you said you want the farm to rent the field to the venue, so the farm has some income and everything is set up the right way. I've been looking into it since, and I put this together so you don't have to dig through a pile of tax rules to figure out what matters for you.</p>
     <p>First there's a one-minute walkthrough of the basics, no tax background needed. Then a few short questions, and based on your answers it shows what applies to you. At the end you get a list of questions to bring to your accountant, which you can download and keep.</p>
     <p>If you'd rather listen than read, tap "Read it to me" at the top and it'll read each step out loud.</p>
+    <p>Words with a <button type="button" class="term demo">dotted underline</button> can be tapped for a quick explanation. And the small links in parentheses, like <span class="cite"><a href="https://cga.ct.gov/current/pub/chap_923.htm" target="_blank" rel="noopener">CGS 52-550</a></span>, are the exact law or IRS rule I got something from, in case you or your accountant want to check it.</p>
     <p>One thing to be upfront about: I'm an accounting student, not a CPA or a lawyer, so I can't actually give you tax or legal advice. This is just what I found in the IRS and Connecticut rules, with links so you can check them, and your accountant should have the final say.</p>
     <p>Your answers stay on your device. I don't see anything unless you send it to me.</p>
     <p>Soham</p>
@@ -373,6 +379,72 @@ button[hidden]{display:none}
   const val=n=>{const el=document.querySelector('input[name="'+n+'"]:checked');return el?el.value:''};
   const money=n=>'$'+Math.round(n).toLocaleString('en-US');
   const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const GLOSS={
+    'lease':['A lease','A written agreement where one person lets someone else use their property, like a field or a building, for a set amount of time in exchange for rent.'],
+    'rent':['Rent','Money paid to use someone else\u2019s property.'],
+    'llc':['LLC','Short for \u201climited liability company.\u201d A type of business you register with the state. If the business gets sued or owes money, your personal things, like your house, are usually protected.'],
+    'irs':['The IRS','The federal tax agency, the one you file your yearly tax return with.'],
+    'rental income':['Rental income','Money you get from letting someone use your property. The IRS counts it separately from money a business makes selling things.'],
+    'farm income':['Farm income','Money the farm makes from what it produces and sells, like crops, eggs, hay or animals.'],
+    'deduct':['Deduct','Subtract a business cost from what the business earned, so you pay tax on less.'],
+    'sales tax permit':['Sales tax permit','A registration with Connecticut ($100) that lets a business collect sales tax from customers and send it to the state.'],
+    'sales tax':['Sales tax','The 6.35% tax added to things people buy or rent in Connecticut. The business collects it from the customer and sends it to the state.'],
+    'pa 490':['PA 490','Connecticut\u2019s farmland program. Land the town officially classifies as farmland is taxed at a much lower value than regular land.'],
+    'conveyance tax':['Conveyance tax','A tax paid when property is sold or transferred to someone else.'],
+    'assessor':['Assessor','The town official who decides what property is worth, which sets your property tax.'],
+    'deed':['Deed','The legal document that shows who owns a piece of property.'],
+    'cpa':['CPA','Certified Public Accountant. An accountant licensed by the state to give official tax advice.'],
+    'liable':['Liable','Legally responsible to pay for damage or an injury.'],
+    'liability':['Liability','Being legally responsible to pay for damage or an injury. Liability insurance pays for that instead of you.'],
+    'caterer liquor permit':['Caterer liquor permit','A state license a caterer needs to sell and serve alcohol at events.'],
+    'dissolved':['Dissolved','Officially shut down by the state.'],
+    'partnership return':['Partnership return','A separate yearly tax form (Form 1065) that a business with more than one owner files.'],
+    'schedule c':['Schedule C','The tax form where you report money from a business you run yourself, like your photography.'],
+    'schedule e':['Schedule E','The tax form where you report rent you get from property.'],
+    'estimated payments':['Estimated payments','Tax you pay four times a year yourself, because nobody takes taxes out of your pay when you work for yourself.'],
+    'recorded':['Recorded','Filed with the town clerk so it becomes part of the public land records.'],
+    'fire marshal':['Fire marshal','The town official who checks fire safety, including for event tents.'],
+    'annual report':['Annual report','A short yearly form that tells the state your LLC is still active.'],
+    'fair price':['A fair price','About what someone with no connection to you would pay for the same thing.']
+  };
+  const VARIANTS={'leases':'lease','llcs':'llc','farming income':'farm income','subtract':'deduct','deductible':'deduct','estimated tax payments':'estimated payments','fair amount':'fair price'};
+  const TERM_RE=new RegExp('\\b('+Object.keys(GLOSS).concat(Object.keys(VARIANTS)).sort((a,b)=>b.length-a.length).map(k=>k.replace(/ /g,'\\s+')).join('|')+')\\b','gi');
+  const SKIP='button,a,label,textarea,svg,h1,h2,h3,.term,.tip,.top,.stage-k,.count,.nav,.row,.small,.choices,.tri,.sum,.big,script,style';
+  function termify(root){
+    if(!root) return;
+    const used=new Set([...root.querySelectorAll('.term[data-k]')].map(e=>e.dataset.k));
+    const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.parentElement.closest(SKIP)?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT});
+    const nodes=[];while(w.nextNode())nodes.push(w.currentNode);
+    nodes.forEach(n=>{
+      const txt=n.nodeValue;let m,last=0,frag=null;TERM_RE.lastIndex=0;
+      while((m=TERM_RE.exec(txt))){
+        const low=m[1].toLowerCase().replace(/\s+/g,' ');const k=VARIANTS[low]||low;
+        if(used.has(k)) continue;used.add(k);
+        frag=frag||document.createDocumentFragment();
+        frag.append(txt.slice(last,m.index));
+        const b=document.createElement('button');b.type='button';b.className='term';b.dataset.k=k;b.textContent=m[1];
+        frag.append(b);last=m.index+m[1].length;
+      }
+      if(frag){frag.append(txt.slice(last));n.replaceWith(frag)}
+    });
+  }
+  let tip=null,tipFor=null;
+  function closeTip(){if(tip){tip.remove();tip=null}if(tipFor){tipFor.classList.remove('open');tipFor=null}}
+  document.addEventListener('click',e=>{
+    const b=e.target.closest('.term');
+    if(!b){if(!e.target.closest('.tip'))closeTip();return}
+    if(tipFor===b){closeTip();return}
+    closeTip();
+    const g=b.classList.contains('demo')?['Like this','Tap any underlined word to see what it means. Tap again to close.']:GLOSS[b.dataset.k];if(!g)return;
+    tip=document.createElement('div');tip.className='tip';tip.setAttribute('role','tooltip');
+    const h=document.createElement('b');h.textContent=g[0];tip.append(h,document.createTextNode(g[1]));
+    document.body.append(tip);tipFor=b;b.classList.add('open');
+    const r=b.getBoundingClientRect(),tw=tip.offsetWidth;
+    let x=r.left+scrollX+r.width/2-tw/2;x=Math.max(scrollX+12,Math.min(x,scrollX+document.documentElement.clientWidth-tw-12));
+    tip.style.left=x+'px';tip.style.top=(r.bottom+scrollY+8)+'px';
+  });
+  document.addEventListener('keydown',e=>{if(e.key==='Escape')closeTip()});
+  addEventListener('resize',closeTip);
   const cite=(href,label)=>' <span class="cite">(<a href="'+href+'" target="_blank" rel="noopener">'+label+'</a>)</span>';
 
   const ITEMS=[
@@ -471,6 +543,7 @@ button[hidden]{display:none}
     ITEMS.forEach(it=>{const v=val('it_'+it.id);$('item_'+it.id).className='item'+(v?' '+v:'');if(v)done++;if(v==='ask')ask++});
     $('count').textContent=done+' of '+ITEMS.length+' marked'+(ask?' · '+ask+' to ask about':'');
     $('finalList').innerHTML=buildList().map((q,i)=>'<li style="animation-delay:'+(i*70)+'ms">'+esc(q)+'</li>').join('');
+    if(typeof steps!=='undefined') termify(steps[cur]);
   }
 
   function buildList(){
@@ -537,7 +610,7 @@ button[hidden]{display:none}
   const ground='<path class="gr" d="M14 148 H346"/>';
   const badge=(x,y,d,label)=>'<g transform="translate('+x+','+y+')"><g '+D(d)+'><circle r="20" class="bd"/><path class="ok draw" style="animation-delay:'+(d+.3)+'s" d="M-8 1 l5 5 10 -11"/></g></g>'+lbl(x,y+40,label,d+.2,'sm');
   const IDEAS=[
-    {h:'There are three pieces',p:'The land (the field), the farm business, and the venue business. “Renting the field” just means the venue pays to use the land.',
+    {h:'There are three pieces',p:'The land (the field), the farm business, and the venue business. “Renting the field” just means the venue pays to use the land. The written agreement that says how much, and for how long, is called a lease.',
      art:ground+field(70,146,0)+barn(180,146,.25)+tent(290,146,.5)+lbl(70,172,'The field',.3)+lbl(180,172,'The farm',.55)+lbl(290,172,'The venue',.8)},
     {h:'Who owns each piece matters most',p:'Tax rules care about who owns what. If one person owns all three, the IRS treats them like one pocket, even if each piece is its own LLC (a business registered with the state).',
      art:ground+field(70,146,0)+barn(180,146,0)+tent(290,146,0)+person(70,62,.2,'drop','owner?')+person(180,62,.45,'drop','owner?')+person(290,62,.7,'drop','owner?')},
@@ -565,6 +638,7 @@ button[hidden]{display:none}
     [...dots.children].forEach((b,k)=>b.classList.toggle('on',k===i));
     $('artPrev').hidden=i===0;
     $('artNext').hidden=i===IDEAS.length-1;
+    termify($('artText'));
     if(!quiet&&reading){synth.cancel();clearHL();sayEls([$('artH'),$('artP')])}
   }
   $('artNext').addEventListener('click',()=>setIdea(Math.min(idea+1,IDEAS.length-1)));
