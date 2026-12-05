@@ -19,16 +19,10 @@ const { crmNotesNow } = require('../lib/outreach/crmnotes');
 const arg = (name, dflt) => { const i = process.argv.indexOf(`--${name}`); return i > 0 ? process.argv[i + 1] : dflt; };
 const addDays = (d, n) => { const x = new Date(d); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10); };
 
-// The class-project first email (Dec 2026) gets no follow-up: the old follow-up
-// line ("hear how you got started") doesn't fit it, and Soham hasn't approved
-// a new one. Follow-ups made almost no difference to reply rates anyway.
-const CLASS_PROJECT_EMAIL = /build a small tool that saves the owner time/;
-
 // Who's due: emailed once, no reply from a person, an address to write to and
 // a thread to reply in, and at least `days` business days since the first email.
 function dueFollowups(docs, { days = 4, now = new Date() } = {}) {
   return docs.filter(p => p.status === 'sent' && p.email && p.thread_id && p.sent_at && !p.followup_at
-    && !CLASS_PROJECT_EMAIL.test(p.body || '')
     && businessDaysSince(p.sent_at, now) >= days)
     .sort((a, b) => String(a.sent_at).localeCompare(String(b.sent_at)));
 }

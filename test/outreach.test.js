@@ -240,12 +240,18 @@ test('no name found → the team, never "Hi there"; far away → no offer to dro
   assert.doesNotMatch(body, /in person/);
 });
 
-test('class-project first emails get no follow-up', () => {
+test('class-project first emails get the approved class-project follow-up', () => {
   const { planFollowups } = require('../scripts/outreach-followups');
   const now = new Date('2027-01-15T14:00:00Z');
   const base = { id: 'c', name: 'Buzz Beads', email: 'x@y.com', thread_id: 't', subject: 'S', status: 'sent', sent_at: '2027-01-05T14:00:00Z', log: [] };
-  assert.equal(planFollowups([{ ...base, body: composeInitial({ ...dentist, name: 'Buzz Beads' }, settings).body }], { now, settings }).length, 0);
-  assert.equal(planFollowups([{ ...base, body: 'Hi Karen,\n\nI\'d love to hear how you got started.' }], { now, settings }).length, 1);
+  const first = composeInitial({ ...dentist, name: 'Buzz Beads', contact_name: 'Karen Smith' }, settings);
+  const [f] = planFollowups([{ ...base, body: first.body }], { now, settings });
+  assert.ok(f, 'they get one follow-up');
+  assert.match(f.body, /^Hi [^\n]+,\n\nSorry to bother you again\. I'm still trying to pick a project for my class/);
+  assert.match(f.body, /If not, that's completely fine\.\n\nThanks,/);
+  assert.doesNotMatch(f.body, /bumping|buried|got started|no worries/);
+  const [old] = planFollowups([{ ...base, body: 'Hi Karen,\n\nI\'d love to hear how you got started.' }], { now, settings });
+  assert.match(old.body, /bumping this/, 'older emails keep the old follow-up');
 });
 
 test('follow-up threads under the first subject', () => {
