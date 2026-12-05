@@ -17,11 +17,11 @@ const EDITED = /^(Edited the draft|Saved as a Gmail draft|Rewr)/;
 const dir = arg('docs');
 const outDir = arg('out', 'out');
 const settings = loadSettings(arg('settings'));
-// Drafts in the generated format say "<major> major at <school>"; anything
+// Drafts in the generated format say "<major> major at <school>" (or "student"); anything
 // else was written by hand.
 const reEsc = s => String(s).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const school = settings.school_short || settings.school_long || '';
-const GENERATED = new RegExp(`${settings.sender_major ? `${reEsc(settings.sender_major)} major` : 'a student'}${school ? ` at ${reEsc(school)}` : ''}`, 'i');
+const GENERATED = new RegExp(`${settings.sender_major ? `${reEsc(settings.sender_major)} (major|student)` : 'a student'}${school ? ` at ${reEsc(school)}` : ''}`, 'i');
 fs.mkdirSync(outDir, { recursive: true });
 const updates = [];
 let skipped = 0;

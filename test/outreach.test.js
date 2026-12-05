@@ -205,45 +205,47 @@ const dentist = { id: 'abc', name: 'Willow Creek Family Dentistry', town: 'Mansf
   facts: { founded: 1998, family_owned: true, phone_first: true, booking_tools: [],
     people: [{ name: 'Karen Whitfield', role: 'owner', how: 'site text', url: 'https://willowcreekdental.com/about', doctor_url: 'https://willowcreekdental.com/about' }] } };
 
-test('initial email is personal, honest, short, and has an easy no', () => {
+test('initial email asks for help with a class project, honestly, with an easy no', () => {
   const { subject, body } = composeInitial(dentist, settings);
-  assert.ok(subject.length < 60);
+  assert.ok(subject.length <= 60);
+  assert.equal(subject, 'UConn class project: Willow Creek Family Dentistry', 'long names get the short wording');
+  assert.equal(composeInitial({ ...dentist, name: 'Buzz Beads' }, settings).subject, 'UConn class project, quick question about Buzz Beads');
   assert.match(body, /^Hi Dr. Whitfield,/);
-  assert.match(body, /Willow Creek Family Dentistry/);
-  assert.doesNotMatch(body, /Connect\.AI/, "no class pitch in a first email");
-  assert.doesNotMatch(body, /connect-ai\.world\/apply|free AI-readiness|build it for free/);
-  assert.doesNotMatch(body, /Small Business Development Center/);
-  assert.match(body, /accounting major/);
-  assert.doesNotMatch(body.split('Thanks,')[0], /https?:|linkedin/i);
-  assert.match(body, /soham\.shah@uconn\.edu · linkedin\.com\/in\/soham-shah-uconn$/);
-  assert.match(body, /Henkel/, 'mentions his internship');
-  assert.doesNotMatch(body, /been at it|been around since|doing this for/i, 'says plainly how long they have been in business');
-  assert.doesNotMatch(body, /big[- ]compan|textbook|actually built/i, 'no big-company comparison or stock lines');
-  assert.doesNotMatch(body, /hiring/i, 'never claims they are hiring');
-  assert.match(body, /start (my own|something of my own)|run my own business/);
-  assert.match(body, /15 minutes/);
-  assert.doesNotMatch(body, /stop by|come by/, 'no in-person visits unless offer_visit is on');
+  assert.match(body, /I'm Soham, an accounting student at UConn\./);
+  assert.match(body, /build a small tool that saves the owner time/, 'says what the project is');
+  assert.match(body, /class credit, so there's no cost to the business/);
+  assert.doesNotMatch(body, /\bfree\b/i, 'never says free');
+  assert.match(body, /what's the part of running Willow Creek Family Dentistry that takes up more of your time than you'd like\?/);
+  assert.match(body, /15-minute call/);
+  assert.doesNotMatch(body, /Connect\.AI/, 'the class is not named in a first email');
+  assert.doesNotMatch(body, /Zoom|stop by|come by|in person/);
+  assert.doesNotMatch(body, /Henkel|Andersen/, 'short: no internships');
+  assert.doesNotMatch(body, /https?:|linkedin|@/i, 'no links or addresses');
   assert.match(body, /no worries at all/);
-  assert.match(subject, /UConn/);
-  assert.match(subject, /Willow Creek Family Dentistry/);
-  assert.match(body, /(interested in|curious about) how small practices run as businesses/);
-  assert.doesNotMatch(body, /How (do|does) your|what takes (up )?(the )?most/, 'no sales-call questions');
-  assert.doesNotMatch(body, /while looking at|businesses around/);
+  assert.match(body, /Thanks,\nSoham Shah\nAccounting, University of Connecticut$/);
   assert.doesNotMatch(body, /\{|\}|undefined|null/);
   const words = body.split(/\s+/).length;
-  assert.ok(words < 190, `email is ${words} words`);
+  assert.ok(words < 150, `email is ${words} words`);
 });
 
-test('wording varies between businesses', () => {
+test('the wording is the same for every business apart from the greeting and name', () => {
   const variants = new Set();
-  for (let i = 0; i < 12; i++) variants.add(composeInitial({ ...dentist, id: `id-${i}`, name: `Biz ${i}` }, settings).body.split('\n\n')[1].replace(/Biz \d+/, 'X'));
-  assert.ok(variants.size >= 3, `only ${variants.size} opener variants`);
+  for (let i = 0; i < 12; i++) variants.add(composeInitial({ ...dentist, id: `id-${i}`, name: `Biz ${i}` }, settings).body.split('\n\n').slice(1).join('\n\n').replace(/Biz \d+/g, 'X'));
+  assert.equal(variants.size, 1);
 });
 
 test('no name found → the team, never "Hi there"; far away → no offer to drop by', () => {
   const { body } = composeInitial({ ...dentist, contact_name: null, miles_from_storrs: 60, facts: {} }, settings);
   assert.match(body, /^Hi Willow Creek Family Dentistry team,/);
   assert.doesNotMatch(body, /in person/);
+});
+
+test('class-project first emails get no follow-up', () => {
+  const { planFollowups } = require('../scripts/outreach-followups');
+  const now = new Date('2027-01-15T14:00:00Z');
+  const base = { id: 'c', name: 'Buzz Beads', email: 'x@y.com', thread_id: 't', subject: 'S', status: 'sent', sent_at: '2027-01-05T14:00:00Z', log: [] };
+  assert.equal(planFollowups([{ ...base, body: composeInitial({ ...dentist, name: 'Buzz Beads' }, settings).body }], { now, settings }).length, 0);
+  assert.equal(planFollowups([{ ...base, body: 'Hi Karen,\n\nI\'d love to hear how you got started.' }], { now, settings }).length, 1);
 });
 
 test('follow-up threads under the first subject', () => {
@@ -490,7 +492,7 @@ test('class area: CT, Boston, New York and New England; others stay on the desk'
   const tx = composeInitial({ id: 't', name: 'Sellmark', town: 'Mansfield', state: 'TX', bucket: 'manufacturing', email: 'a@b.com' }, settings).body;
   assert.doesNotMatch(tx, /Connect\.AI|stop by/);
   const ma = composeInitial({ id: 'm', name: 'Boardwalk Storage', town: 'Mansfield', state: 'MA', bucket: 'trades', email: 'a@b.com' }, settings).body;
-  assert.match(ma, /Phone, Teams or Google Meet|by phone, Teams or Google Meet/);
+  assert.match(ma, /15-minute call/);
   assert.doesNotMatch(ma, /Zoom/);
   assert.doesNotMatch(ma, /stop by/);
 });
@@ -534,15 +536,12 @@ test('map businesses: no college departments, no CT filings from other towns, cl
   assert.equal(cleanPersonName('Mark Murphy Mark'), 'Mark Murphy');
 });
 
-test('nearby businesses get the come-by-in-person line only when offer_visit is on', () => {
+test('the first email never offers to come by in person, even with offer_visit on', () => {
   const { composeInitial } = require('../lib/outreach/compose');
   const vernon = composeInitial({ id: 'v', name: 'Forte Accounting, LLC', town: 'Vernon', bucket: 'professional', email: 'a@b.com' }, { ...settings, offer_visit: true }).body;
-  assert.match(vernon, /stop by|come by/);
-  const vernonOff = composeInitial({ id: 'v', name: 'Forte Accounting, LLC', town: 'Vernon', bucket: 'professional', email: 'a@b.com' }, settings).body;
-  assert.doesNotMatch(vernonOff, /stop by|come by/);
+  assert.doesNotMatch(vernon, /stop by|come by|in person/);
   const far = composeInitial({ id: 'f', name: 'Far Shop', town: 'Greenwich', bucket: 'retail', email: 'a@b.com' }, settings).body;
-  assert.doesNotMatch(far, /stop by/);
-  assert.match(far, /Phone, Teams or Google Meet|by phone, Teams or Google Meet/);
+  assert.match(far, /15-minute call/);
   assert.doesNotMatch(far, /Zoom/);
 });
 
@@ -902,11 +901,10 @@ test("another student's profile leaves no trace of Soham anywhere", () => {
   for (let i = 0; i < 9; i++) {
     const { subject, body } = composeInitial({ ...dentist, id: `maya-${i}`, name: `Shop ${i}` }, maya);
     assert.doesNotMatch(subject + body, NOT_SOHAM);
-    assert.match(subject, /UConn student/);
+    assert.match(subject, /UConn class project/);
     assert.match(body, /Maya/);
-    assert.match(body, /finance/);
-    assert.match(body, /run a business of my own one day/);
-    assert.match(body, /Thanks,\nMaya Lin\nFinance, University of Connecticut\nmaya\.lin@uconn\.edu · linkedin\.com\/in\/maya-lin$/);
+    assert.match(body, /a finance student at UConn/);
+    assert.match(body, /Thanks,\nMaya Lin\nFinance, University of Connecticut$/);
     assert.doesNotMatch(body, / {2}|\n{3}|undefined|null| \./);
   }
   assert.match(composeFollowup(dentist, maya, 'Hi').body, /Thanks,\nMaya$/);
@@ -948,14 +946,13 @@ test('an empty background (or an empty profile) is skipped cleanly', () => {
     const p = { ...dentist, id: `blank-${i}`, name: `Place ${i}` };
     const noBg = composeInitial(p, mergeSettings({ ...SOHAM, background: '' })).body;
     assert.doesNotMatch(noBg, /Henkel|Andersen/);
-    assert.match(noBg, /start my own business/);
     assert.doesNotMatch(noBg, / {2}|\n{3}| \./);
     const empty = composeInitial(p, blankAll);
     assert.doesNotMatch(empty.subject + empty.body, NOT_SOHAM);
     assert.doesNotMatch(empty.body, / {2}|\n{3}|undefined|null| \.|I'm ,|My name's ,/);
     assert.match(empty.body, /student at UConn|I'm a student/);
     assert.match(empty.body, /\n\nThanks,$/);
-    assert.match(empty.subject, /UConn student/);
+    assert.match(empty.subject, /UConn class project/);
   }
 });
 
